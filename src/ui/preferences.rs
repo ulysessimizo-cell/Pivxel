@@ -53,14 +53,10 @@ fn choice_row(ui: &mut PixUi<'_>, x: i32, y: i32, label: &str, options: &[(&str,
 }
 
 fn setup_command(port: u16) -> String {
-    let exe = std::env::current_exe()
-        .map(|p| p.display().to_string().replace('\\', "/"))
-        .unwrap_or_else(|_| "C:/path/to/pivxel.exe".into());
-    let mut cmd = format!("claude mcp add --scope user pivxel -- \"{}\" --mcp-bridge", exe);
-    if port != crate::mcp::DEFAULT_MCP_PORT {
-        cmd.push_str(&format!(" --mcp-port {}", port));
-    }
-    cmd
+    format!(
+        "{{\"mcpServers\":{{\"pivxel\":{{\"url\":\"http://127.0.0.1:{}/mcp\"}}}}}}",
+        port
+    )
 }
 
 /// Draw the dialog. Returns the new preferences when the user presses Save.
@@ -148,7 +144,7 @@ pub fn show_preferences_modal(ui: &mut PixUi<'_>, modal: &mut PreferencesModalSt
     y += ROW_STEP + 4;
 
     // ---- MCP ----
-    section(ui, left, y, inner_w, "Claude / MCP");
+    section(ui, left, y, inner_w, "AI Agent / MCP");
     y += GLYPH_H + 5;
     ui.checkbox(Rect::new(left + 4, y, inner_w - 4, ROW_H), &mut d.mcp_enabled, "MCP server (restart Pivxel to apply)");
     y += ROW_STEP;
@@ -156,12 +152,12 @@ pub fn show_preferences_modal(ui: &mut PixUi<'_>, modal: &mut PreferencesModalSt
     ui.text_input("pref_port", Rect::new(left + LABEL_W, y, 46, ROW_H), &mut modal.port_input, "3847", 5);
     y += ROW_STEP;
     let port_now = modal.port_input.trim().parse::<u16>().ok().filter(|p| *p > 0);
-    if ui.button(Rect::new(left + 4, y, 150, ROW_H), "Copy Claude Code setup", None, false, true, Some("Copies the 'claude mcp add' command for this Pivxel")) {
+    if ui.button(Rect::new(left + 4, y, 150, ROW_H), "Copy MCP config JSON", None, false, true, Some("Copies the Streamable HTTP MCP config JSON for this Pivxel")) {
         let cmd = setup_command(port_now.unwrap_or(crate::mcp::DEFAULT_MCP_PORT));
         modal.status = Some(
             arboard::Clipboard::new()
                 .and_then(|mut c| c.set_text(cmd))
-                .map(|_| "Copied. Paste it in a terminal.".to_string())
+                .map(|_| "Copied MCP config JSON.".to_string())
                 .map_err(|e| format!("Could not copy: {}", e)),
         );
     }

@@ -5,8 +5,8 @@ use super::pixui::{PixUi, Rect};
 use super::skin::{COL_STATUS_OK, COL_STATUS_WARN, COL_TEXT, COL_TEXT_DIM};
 use super::{tool_label, CanvasViewportState, McpStatus};
 
-pub const CLAUDE_TIER_NOTICE: &str =
-    "Claude Free tier supported via MCP · Pro plan recommended for multi-pass sprite generation";
+pub const MCP_AGENT_NOTICE: &str =
+    "Connect any MCP-compatible AI agent via Streamable HTTP (/mcp) or --mcp-bridge";
 
 pub fn show_status_bar(
     ui: &mut PixUi<'_>,
@@ -94,7 +94,7 @@ pub fn show_status_bar(
             let r = Rect::new(x, rect.y + 2, measure_text(&s), rect.h - 4);
             if ui.hovered(r) {
                 ui.set_tooltip(format!("MCP HTTP/SSE: http://127.0.0.1:{}
-{}", port, CLAUDE_TIER_NOTICE));
+{}", port, MCP_AGENT_NOTICE));
             }
             x += measure_text(&s) + 8;
         }

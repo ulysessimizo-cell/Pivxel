@@ -1,36 +1,36 @@
 # Pivxel
 
-**Aseprite for Claude.** Pivxel is a pixel-art studio where Claude draws *real*, grid-exact pixel art over MCP, live in a desktop editor you can also draw in yourself.
+**Pixel-art studio for AI Agents.** Pivxel is a pixel-art studio where AI agents draw *real*, grid-exact pixel art over MCP, live in a desktop editor you can also draw in yourself.
 
-![Pivxel editor with a frog sprite drawn by Claude over MCP](ExampleAssets/editor.png)
-
-<p align="center">
-  <img src="ExampleAssets/animation.gif" alt="Animated frog jumping, drawn and animated by Claude in Pivxel" width="192">
-</p>
-
-<sub>The frog was drawn and animated by Claude through Pivxel's MCP tools: 32×40, 12 colors, six frames of squash-and-stretch, exported straight from Pivxel as a GIF.</sub>
+![Pivxel editor with a frog sprite drawn by an AI agent over MCP](ExampleAssets/editor.png)
 
 <p align="center">
-  <img src="ExampleAssets/koala.png" alt="Koala holding a eucalyptus leaf, drawn by Claude in Pivxel" width="128">
-  <img src="ExampleAssets/Sloth.png" alt="Sloth hanging from a branch, drawn by Claude in Pivxel" width="128">
-  <img src="ExampleAssets/sprite.png" alt="Frog with a lily-pad hat, drawn by Claude in Pivxel" width="128">
+  <img src="ExampleAssets/animation.gif" alt="Animated frog jumping, drawn and animated by an AI agent in Pivxel" width="192">
 </p>
 
-<sub>More sprites Claude drew in Pivxel. The editable `.pivxel` projects are in [`ExampleAssets`](ExampleAssets): open them with File → Open.</sub>
+<sub>The frog was drawn and animated through Pivxel's MCP tools: 32×40, 12 colors, six frames of squash-and-stretch, exported straight from Pivxel as a GIF.</sub>
+
+<p align="center">
+  <img src="ExampleAssets/koala.png" alt="Koala holding a eucalyptus leaf, drawn in Pivxel" width="128">
+  <img src="ExampleAssets/Sloth.png" alt="Sloth hanging from a branch, drawn in Pivxel" width="128">
+  <img src="ExampleAssets/sprite.png" alt="Frog with a lily-pad hat, drawn in Pivxel" width="128">
+</p>
+
+<sub>More sprites drawn over MCP in Pivxel. The editable `.pivxel` projects are in [`ExampleAssets`](ExampleAssets): open them with File → Open.</sub>
 
 ## Real pixel art, not "pixel-art style"
 
 AI image generators paint pictures that only *look* like pixel art. Up close the "pixels" are different sizes, edges are blurred, there are hundreds of near-identical colors, and nothing lines up with a grid, so you can't drop it into a game.
 
-Pivxel gives Claude an actual pixel canvas instead:
+Pivxel gives AI agents an actual pixel canvas instead:
 
 - **Exact pixels:** every pixel is placed on an integer grid (1×1 up to 512×512), with no anti-aliasing or smearing.
 - **Limited palettes:** sprites use a small, deliberate set of colors, like hand-made game art.
-- **Claude can see its work:** `preview` returns the canvas scaled up with a grid and coordinate rulers, so Claude draws, looks, fixes and looks again.
+- **Agents can see their work:** `preview` returns the canvas scaled up with a grid and coordinate rulers, so the agent draws, looks, fixes and looks again.
 - **Cleanup like an artist:** `lint` finds stray pixels, doubled corners in outlines and near-duplicate colors.
 - **Game-ready output:** export lossless PNGs, sprite sheets, animated GIFs or Windows `.cur` cursors at 1×, 2×, 4× or 8×, ready for any engine, a devlog or further editing in other pixel tools.
 
-Pivxel is written in Rust (`winit` + `wgpu`, with its own pixel-perfect UI). It uses your existing Claude app over MCP, so no API key is needed.
+Pivxel is written in Rust (`winit` + `wgpu`, with its own pixel-perfect UI). It connects to any MCP-compatible AI agent over standard MCP, so no API key is needed.
 
 ---
 
@@ -41,17 +41,17 @@ Pivxel is written in Rust (`winit` + `wgpu`, with its own pixel-perfect UI). It 
 - **Selection & Move**: Marquee select (`M`), Move (`V`) with drag or arrow-key nudges (`Shift` = 8 px), cut / copy / paste / delete (`Ctrl+X / C / V`, `Del`), select all / deselect (`Ctrl+A / D`, `Esc`). Drawing tools stay inside the selection.
 - **Layers & Multi-Frame Animation**: Synchronized layer stack across frames (create, select, show/hide/toggle visibility, delete) plus a multi-frame timeline with add/duplicate/delete frame, `1–24` FPS playback preview, and Porter-Duff `source-over` alpha compositing.
 - **Onion Skinning, Layer Opacity & Locks**: See the previous (red) and next (blue) frames while animating, set per-layer opacity, and lock layers so stray strokes can't touch them.
-- **Built-in MCP Server & Live Bridge**: Exposes Streamable HTTP (`POST /mcp`), legacy HTTP+SSE (`GET /sse` + `POST /message`), stdio (`--mcp-stdio`), and a lightweight stdio-to-HTTP bridge (`--mcp-bridge`) so AI clients attach to your open Pivxel GUI window without spawning duplicate windows. Claude can control frames, FPS, undo/redo, inspection, and PNG export directly.
+- **Built-in MCP Server & Live Bridge**: Exposes Streamable HTTP (`POST /mcp`), legacy HTTP+SSE (`GET /sse` + `POST /message`), stdio (`--mcp-stdio`), and a lightweight stdio-to-HTTP bridge (`--mcp-bridge`) so AI clients attach to your open Pivxel GUI window without spawning duplicate windows. AI agents can control frames, FPS, undo/redo, inspection, and PNG export directly.
 - **Animated GIF Export**: Looping GIFs of every frame with exact colors (no dithering or smearing for sprites up to 255 colors), transparency, and timing taken from the animation FPS.
-- **Cursor Export**: Turn any frame into a real Windows `.cur` mouse cursor with full alpha and a hotspot you choose. Pivxel's own tool cursors were drawn in Pivxel by Claude (`assets/cursors/cursors.pivxel`).
+- **Cursor Export**: Turn any frame into a real Windows `.cur` mouse cursor with full alpha and a hotspot you choose. Pivxel's own tool cursors were drawn in Pivxel over MCP (`assets/cursors/cursors.pivxel`).
 - **Lossless Game-Dev Export**: Export single frames or multi-frame sprite sheets (configurable column count) as lossless `.png` files with `1x`, `2x`, `4x`, or `8x` nearest-neighbor scaling.
-- **AI That Can See Its Work**: The `preview` MCP tool returns an image of the canvas with a pixel grid and coordinate rulers, and `lint` flags stray pixels, doubled corners and near-duplicate colors. Shape, mirror, outline, color-ramp and text-map (`draw_map`) tools let an assistant draw whole sprites in a few calls. The frog above was drawn by Claude this way.
-- **Reference Images**: Load a PNG as a locked, semi-transparent guide under the canvas; large images shrink to fit and center automatically.
+- **AI That Can See Its Work**: The `preview` MCP tool returns an image of the canvas with a pixel grid and coordinate rulers, and `lint` flags stray pixels, doubled corners and near-duplicate colors. Shape, mirror, outline, color-ramp and text-map (`draw_map`) tools let an assistant draw whole sprites in a few calls.
+- **Reference Images & Project Reference Gallery**: Load a PNG as a locked, semi-transparent guide under the canvas, or embed multiple reference images with roles and swatches directly inside `.pivxel` projects via the **Refs** gallery.
 - **Home Tab, Menus & Projects**: File / Edit / Sprite / Layer / Frame / View menus, a Home tab with recent files and folders, and `.pivxel` project save/open (Ctrl+N / O / S / E).
 - **New Sprite Dialog & Color Modes**: Size presets, RGBA / Grayscale / Indexed color modes (grayscale converts drawn colors, indexed snaps to the palette) and transparent / white / black / custom backgrounds.
 - **HSV Color Wheel**: Hue ring with a saturation/brightness square, synced with the palette, eyedropper and hex input.
 - **Shading**: A Shade brush (`D`) that steps pixels darker or lighter along the palette, and a `shade` MCP tool that lights whole sprites from a direction with hue-shifted shadows.
-- **Preferences** (`Ctrl+,`): UI scale 1x-4x, grid strength, checkerboard colors, colorblind-friendly onion-skin colors, default new-sprite size and FPS, MCP server on/off and port, a one-click Claude Code setup command, and autosave.
+- **Preferences** (`Ctrl+,`): UI scale 1x-4x, grid strength, checkerboard colors, colorblind-friendly onion-skin colors, default new-sprite size and FPS, MCP server on/off and port, a one-click MCP config copy button, and autosave.
 - **Tilemaps**: Tilemap layers that share one tileset (Layer > New Tilemap Layer, or Convert to Tilemap to cut an image into deduplicated tiles). Paint tiles with Pencil, Eraser, Line, Rect and Bucket, edit a tile and every copy updates, flip and rotate tiles (`X` / `Y` / `R`), animate tiles, and auto-tile with 16-tile terrains that pick edges and corners for you. Exports a tileset PNG plus a Tiled `.tmj` map for Godot, Unity and MonoGame.
 - **Symmetry Drawing**: Turn on `MX` (`H`) and/or `MY` (`J`) in the toolbar and Pencil, Eraser, Shade, Line, Rectangle and Ellipse strokes are mirrored across the canvas center, with a dashed guide showing the axes. It is off on tilemap layers.
 - **Rotate & Scale Selections**: The Transform menu rotates 90° / 180°, flips, doubles or halves the selection (or the whole layer when nothing is selected), and Rotate / Scale… takes any angle or exact size. Free rotation is RotSprite-style (Scale2x, nearest-neighbor rotate, shrink), so edges stay crisp and no new colors appear.
@@ -91,25 +91,29 @@ When running in GUI mode, Pivxel also exposes `GET /health` on `http://127.0.0.1
 
 ---
 
-## Connecting Claude
+## Connecting an AI Agent (MCP)
 
-Start the Pivxel window first (`pivxel` or `cargo run`), then connect Claude to it. Every tool call shows up live on your canvas.
+Start the Pivxel window first (`pivxel` or `cargo run`), then connect any MCP-compatible AI agent or IDE to it. Every tool call shows up live on your canvas.
 
-### Claude Code
-
-```bash
-claude mcp add --scope user pivxel -- C:/path/to/Pivxel/target/release/pivxel.exe --mcp-bridge
-```
-
-Restart Claude Code after adding it, and make sure the Pivxel window is open before Claude Code starts.
-
-### Claude Desktop (`claude_desktop_config.json`)
+### Streamable HTTP (Recommended)
 
 ```json
 {
   "mcpServers": {
     "pivxel": {
-      "command": "C:\path\to\Pivxel\target\release\pivxel.exe",
+      "url": "http://127.0.0.1:3847/mcp"
+    }
+  }
+}
+```
+
+### Stdio Bridge (For Stdio-Only MCP Clients)
+
+```json
+{
+  "mcpServers": {
+    "pivxel": {
+      "command": "C:\\path\\to\\Pivxel\\target\\release\\pivxel.exe",
       "args": ["--mcp-bridge"]
     }
   }
@@ -120,21 +124,9 @@ Restart Claude Code after adding it, and make sure the Pivxel window is open bef
 
 If you launched Pivxel on a custom port (e.g. `pivxel --mcp-port 4000`), pass `["--mcp-bridge", "--mcp-port", "4000"]` (or `["--mcp-bridge", "--mcp-url", "http://127.0.0.1:4000/mcp"]`).
 
-To run Pivxel headless with no window (Claude still draws and previews, you just don't watch live), use `"args": ["--mcp-stdio"]` instead.
+To run Pivxel headless with no window (the agent still draws and previews without opening a GUI), use `"args": ["--mcp-stdio"]` instead.
 
-### Other MCP clients
-
-MCP is an open standard, so other MCP-compatible apps can connect too, either with the same `--mcp-bridge` command or directly over HTTP while Pivxel is running:
-
-```json
-{
-  "mcpServers": {
-    "pivxel": { "serverUrl": "http://127.0.0.1:3847/mcp" }
-  }
-}
-```
-
-Use `/sse` instead of `/mcp` for clients that only support the older HTTP+SSE transport. Pivxel is built and tested with Claude in mind, and `preview` only helps models that can look at images.
+Use `/sse` instead of `/mcp` for clients that only support the older HTTP+SSE transport. Vision-capable models get the most out of `preview`.
 
 ---
 

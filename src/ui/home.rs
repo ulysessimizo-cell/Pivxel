@@ -235,8 +235,8 @@ pub fn show_home(ui: &mut PixUi<'_>, rect: Rect, ctx: &HomeContext<'_>) -> Optio
         }
     }
 
-    // Right column: Claude / MCP + shortcuts
-    let body = titled_box(ui, right, "Claude & MCP");
+    // Right column: AI Agent / MCP + shortcuts
+    let body = titled_box(ui, right, "AI Agent & MCP");
     let mut y = body.y + 3;
     let x = body.x + 3;
     let (status, col) = match ctx.mcp_status {
@@ -248,12 +248,12 @@ pub fn show_home(ui: &mut PixUi<'_>, rect: Rect, ctx: &HomeContext<'_>) -> Optio
     ui.buf.draw_text(x + 9, y, &status, col);
     y += 13;
     let lines = [
-        ("Claude can see the canvas with", COL_TEXT_DIM),
+        ("AI agents see the canvas with", COL_TEXT_DIM),
         ("'preview' and check it with 'lint'.", COL_TEXT_DIM),
         ("", COL_TEXT_DIM),
-        ("Connect Claude Code:", COL_TEXT),
-        ("claude mcp add pivxel --", COL_ACCENT_GOLD),
-        ("  pivxel.exe --mcp-bridge", COL_ACCENT_GOLD),
+        ("Connect any MCP agent:", COL_TEXT),
+        ("http://127.0.0.1:3847/mcp", COL_ACCENT_GOLD),
+        ("or pivxel.exe --mcp-bridge", COL_ACCENT_GOLD),
         ("", COL_TEXT_DIM),
         ("Shortcuts", COL_TEXT),
         ("B pencil   E eraser", COL_TEXT_DIM),
