@@ -23,7 +23,16 @@ complex shading, curves, selective outlines (`sel-out`), or choosing between
 2. Verify health if MCP calls fail: `GET http://127.0.0.1:3847/health` returns
    `{"app":"pivxel","port":3847,"status":"ok"}`.
 
-## Mandatory Workflow (Research Refs -> Synthesize -> Block Clusters -> Shade -> Inspect -> Export)
+## Mandatory Workflow (Ask Mode -> Research Refs -> Synthesize -> Block Clusters -> Shade -> Inspect -> Export)
+
+### 0. Ask the User: Auto vs. Manual Co-Design (Mandatory for New Art)
+Before drawing a new sprite, **always ask the user first** if they want to:
+- **Choose manually (step-by-step):** Walk through **Silhouette**, **Details &
+  Materials**, and **Color Palette** **one at a time**, showing researched
+  reference images as choices—and letting the user send/upload their own
+  specific reference image at any step.
+- **Let the agent decide everything (Auto):** Research references, synthesize
+  silhouette/details/palette automatically, and draw immediately.
 
 ### 1. Gather & Study Multiple Online Reference Images (Mandatory for New Art)
 Before placing a single pixel on a new subject, run the **`art-direction`**

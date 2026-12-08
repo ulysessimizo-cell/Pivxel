@@ -14,6 +14,29 @@ Before drawing, modeling, or generating visual assets, gather **multiple online
 reference images**, visually inspect them, and synthesize an original design by
 assigning each reference a distinct structural or chromatic role.
 
+## Phase 0: Ask the User — Auto vs. Manual Co-Design (Mandatory)
+
+Before locking in any new visual design, **always ask the user first** whether
+they want to:
+1. **Let the agent decide everything (Auto):** You research references, choose
+   the silhouette, details, and color palette yourself, and proceed directly to
+   creation.
+2. **Choose manually step-by-step (Guided Co-Design):** Walk through each design
+   decision **one at a time**, presenting researched reference images as visual
+   choices—and explicitly reminding the user they can **send/upload their own
+   specific reference image** at any step.
+
+### Guided Co-Design Order (One Decision Per Turn)
+Only ask the next step after the user answers the current one:
+1. **Silhouette & Proportions:** Fetch candidate references with `fetch_refs.py`,
+   present the moodboard/images as numbered choices (e.g., Ref 1 vs. Ref 2 vs.
+   Ref 3), or let the user provide their own image.
+2. **Details & Materials:** Present construction/material reference options
+   (trim, joints, texture, accessories) or accept a user-supplied image.
+3. **Color Palette & Mood:** Present extracted reference swatches and/or curated
+   Lospec palette options, or accept a user-supplied palette/image.
+4. **Confirm & Synthesize:** Summarize the chosen roles and proceed to creation.
+
 ## Phase 1: Gather & Inspect Multiple Visual References
 
 1. **Formulate 2–4 Distinct Reference Queries**
