@@ -11,7 +11,7 @@ pub mod tilemap;
 pub mod tools;
 pub mod transform;
 
-pub use reference::ReferenceImage;
+pub use reference::{ProjectReference, ReferenceImage};
 pub use selection::{Clip, Selection};
 
 use std::sync::{Arc, Mutex};
@@ -357,6 +357,33 @@ impl StudioState {
         self.selection = Some(Selection { x, y, w: clip.w, h: clip.h });
         self.revision += 1;
         true
+    }
+
+    pub fn apply_add_project_reference(&mut self, reference: ProjectReference) -> usize {
+        self.doc.references.push(reference);
+        self.revision += 1;
+        self.doc.references.len() - 1
+    }
+
+    pub fn apply_remove_project_reference(&mut self, index: usize) -> Result<ProjectReference, String> {
+        if index >= self.doc.references.len() {
+            return Err(format!("Reference index {} out of range", index));
+        }
+        let removed = self.doc.references.remove(index);
+        self.revision += 1;
+        Ok(removed)
+    }
+
+    pub fn apply_pin_project_reference(&mut self, index: usize, opacity: u8) -> Result<(), String> {
+        let r = self
+            .doc
+            .references
+            .get(index)
+            .ok_or_else(|| format!("Reference index {} out of range", index))?;
+        let canvas_ref = r.to_canvas_reference(self.doc.width, self.doc.height, opacity)?;
+        self.reference = Some(canvas_ref);
+        self.revision += 1;
+        Ok(())
     }
 
     pub fn undo(&mut self) -> bool {

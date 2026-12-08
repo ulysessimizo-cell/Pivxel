@@ -19,10 +19,11 @@ pub fn show_toolbar(
     last_synced_primary: &mut RgbaColor,
     new_canvas_modal: &mut NewCanvasModalState,
     export_modal: &mut ExportModalState,
+    refs_modal: &mut super::refs_modal::RefsModalState,
 ) {
     ui.panel(rect);
 
-    let (primary_color, can_undo, can_redo, doc_w, doc_h, mirror_x, mirror_y, tile_layer) = {
+    let (primary_color, can_undo, can_redo, doc_w, doc_h, mirror_x, mirror_y, tile_layer, ref_count) = {
         let guard = shared_state.lock().expect("studio state lock");
         (
             guard.primary_color,
@@ -33,6 +34,7 @@ pub fn show_toolbar(
             guard.mirror_x,
             guard.mirror_y,
             guard.doc.is_tile_layer(),
+            guard.doc.references.len(),
         )
     };
 
@@ -226,11 +228,31 @@ pub fn show_toolbar(
         viewport.needs_fit = true;
     }
 
-    // Right-aligned New Canvas & Export PNG buttons
+    // Right-aligned Refs, New Canvas & Export PNG buttons
     let export_w = 54;
     let new_w = 42;
+    let refs_label = if ref_count > 0 {
+        format!("Refs({})", ref_count)
+    } else {
+        "Refs".to_string()
+    };
+    let refs_w = if ref_count > 0 { 48 } else { 34 };
     let export_x = rect.right() - export_w - 5;
     let new_x = export_x - new_w - 4;
+    let refs_x = new_x - refs_w - 4;
+
+    if refs_x > x + 40 {
+        if ui.button(
+            Rect::new(refs_x, y, refs_w, h),
+            &refs_label,
+            None,
+            refs_modal.open,
+            true,
+            Some("Open Project Reference Gallery"),
+        ) {
+            refs_modal.open = !refs_modal.open;
+        }
+    }
 
     if new_x > x + 40 {
         if ui.button(

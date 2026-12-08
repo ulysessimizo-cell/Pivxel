@@ -64,6 +64,9 @@ pub struct CanvasDocument {
     /// Tiles shared by every tilemap layer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tileset: Option<super::tilemap::Tileset>,
+    /// Embedded reference images & art-direction provenance saved with the project.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub references: Vec<super::reference::ProjectReference>,
 }
 
 impl Default for CanvasDocument {
@@ -85,6 +88,7 @@ impl Default for CanvasDocument {
             fps: DEFAULT_FPS,
             color_mode: ColorMode::Rgba,
             tileset: None,
+            references: Vec::new(),
         }
     }
 }
@@ -116,6 +120,7 @@ impl CanvasDocument {
             fps: DEFAULT_FPS,
             color_mode: ColorMode::Rgba,
             tileset: None,
+            references: Vec::new(),
         })
     }
 

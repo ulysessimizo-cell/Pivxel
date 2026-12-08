@@ -10,6 +10,7 @@ pub mod new_sprite;
 pub mod palette_panel;
 pub mod pixui;
 pub mod preferences;
+pub mod refs_modal;
 pub mod renderer;
 pub mod skin;
 pub mod status_bar;

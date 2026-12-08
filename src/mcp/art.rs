@@ -61,8 +61,42 @@ pub(super) fn definitions() -> Vec<Value> {
         }),
         json!({
             "name": "clear_reference",
-            "description": "Remove the reference image.",
+            "description": "Remove the active canvas underlay reference image.",
             "inputSchema": { "type": "object", "properties": {}, "required": [] }
+        }),
+        json!({
+            "name": "add_reference",
+            "description": "Embed a reference PNG image into the project's saved Reference Gallery (persisted in .pivxel files) with role/notes/source_url provenance. Optionally pin it under the canvas.",
+            "inputSchema": { "type": "object", "properties": {
+                "path": { "type": "string" },
+                "title": { "type": "string" },
+                "role": { "type": "string", "description": "e.g. silhouette, palette, details, mood" },
+                "notes": { "type": "string" },
+                "source_url": { "type": "string" },
+                "swatches": { "type": "array", "items": { "type": "string" } },
+                "pin_under_canvas": { "type": "boolean", "default": false },
+                "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.4 }
+            }, "required": ["path"] }
+        }),
+        json!({
+            "name": "list_references",
+            "description": "List all reference images embedded in the current .pivxel project (title, role, notes, source_url, swatches, size).",
+            "inputSchema": { "type": "object", "properties": {}, "required": [] }
+        }),
+        json!({
+            "name": "remove_reference",
+            "description": "Remove an embedded reference image from the project's Reference Gallery by zero-based index.",
+            "inputSchema": { "type": "object", "properties": {
+                "index": { "type": "integer", "minimum": 0 }
+            }, "required": ["index"] }
+        }),
+        json!({
+            "name": "pin_reference",
+            "description": "Project one of the project's stored Reference Gallery images semi-transparently under the canvas.",
+            "inputSchema": { "type": "object", "properties": {
+                "index": { "type": "integer", "minimum": 0 },
+                "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.4 }
+            }, "required": ["index"] }
         }),
         json!({
             "name": "import_image",
@@ -236,6 +270,10 @@ pub(super) fn dispatch(name: &str, args: &Map<String, Value>, state: &SharedStud
         "load_reference" => load_reference(args, state),
         "set_reference" => set_reference(args, state),
         "clear_reference" => clear_reference(state),
+        "add_reference" => add_reference(args, state),
+        "list_references" => list_references(state),
+        "remove_reference" => remove_reference(args, state),
+        "pin_reference" => pin_reference(args, state),
         "import_image" => import_image(args, state),
         "draw_map" => draw_map(args, state),
         "draw_line" => draw_line(args, state),
@@ -472,6 +510,123 @@ fn clear_reference(state: &SharedStudioState) -> ToolResult {
         g.revision += 1;
     }
     Ok((tool_ok(json!({ "cleared": had }).to_string()), had))
+}
+
+fn add_reference(args: &Map<String, Value>, state: &SharedStudioState) -> ToolResult {
+    let path_str = req_str(args, "path")?;
+    let path = Path::new(path_str);
+    let default_title = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("Reference")
+        .to_string();
+    let title = opt_str(args, "title")?.unwrap_or(&default_title).to_string();
+    let role = opt_str(args, "role")?.unwrap_or("reference").to_string();
+    let notes = opt_str(args, "notes")?.unwrap_or("").to_string();
+    let source_url = opt_str(args, "source_url")?.unwrap_or("").to_string();
+    let pin = opt_bool(args, "pin_under_canvas", false)?;
+    let opacity = opacity_u8(opt_f64(args, "opacity")?.unwrap_or(0.4));
+    let swatches: Vec<String> = match args.get("swatches") {
+        Some(Value::Array(arr)) => arr
+            .iter()
+            .filter_map(|v| v.as_str().map(|s| s.to_string()))
+            .collect(),
+        _ => Vec::new(),
+    };
+
+    let mut g = lock(state)?;
+    let id = format!("ref_{}", g.doc.references.len() + 1);
+    let proj_ref = match crate::canvas::ProjectReference::from_png_file(
+        path,
+        id,
+        title,
+        role,
+        notes,
+        source_url,
+        swatches,
+    ) {
+        Ok(r) => r,
+        Err(e) => return Ok((tool_err(e), false)),
+    };
+    let summary = json!({
+        "index": g.doc.references.len(),
+        "id": proj_ref.id,
+        "title": proj_ref.title,
+        "role": proj_ref.role,
+        "size": [proj_ref.width, proj_ref.height],
+        "pinned": pin
+    });
+    let idx = g.apply_add_project_reference(proj_ref);
+    if pin {
+        if let Err(e) = g.apply_pin_project_reference(idx, opacity) {
+            return Ok((tool_err(e), true));
+        }
+    }
+    g.last_mcp_tool = Some("add_reference".into());
+    Ok((tool_ok(summary.to_string()), true))
+}
+
+fn list_references(state: &SharedStudioState) -> ToolResult {
+    let g = lock(state)?;
+    let items: Vec<Value> = g
+        .doc
+        .references
+        .iter()
+        .enumerate()
+        .map(|(i, r)| {
+            json!({
+                "index": i,
+                "id": r.id,
+                "title": r.title,
+                "role": r.role,
+                "notes": r.notes,
+                "source_url": r.source_url,
+                "size": [r.width, r.height],
+                "swatches": r.swatches
+            })
+        })
+        .collect();
+    Ok((
+        tool_ok(json!({ "count": items.len(), "references": items }).to_string()),
+        false,
+    ))
+}
+
+fn remove_reference(args: &Map<String, Value>, state: &SharedStudioState) -> ToolResult {
+    let idx = req_i32(args, "index")?;
+    if idx < 0 {
+        return Ok((tool_err("index must be >= 0".into()), false));
+    }
+    let mut g = lock(state)?;
+    match g.apply_remove_project_reference(idx as usize) {
+        Ok(removed) => {
+            g.last_mcp_tool = Some("remove_reference".into());
+            Ok((
+                tool_ok(json!({ "removed": removed.title, "remaining": g.doc.references.len() }).to_string()),
+                true,
+            ))
+        }
+        Err(e) => Ok((tool_err(e), false)),
+    }
+}
+
+fn pin_reference(args: &Map<String, Value>, state: &SharedStudioState) -> ToolResult {
+    let idx = req_i32(args, "index")?;
+    if idx < 0 {
+        return Ok((tool_err("index must be >= 0".into()), false));
+    }
+    let opacity = opacity_u8(opt_f64(args, "opacity")?.unwrap_or(0.4));
+    let mut g = lock(state)?;
+    match g.apply_pin_project_reference(idx as usize, opacity) {
+        Ok(()) => {
+            g.last_mcp_tool = Some("pin_reference".into());
+            Ok((
+                tool_ok(json!({ "pinned_index": idx, "opacity": opacity as f64 / 255.0 }).to_string()),
+                true,
+            ))
+        }
+        Err(e) => Ok((tool_err(e), false)),
+    }
 }
 
 fn import_image(args: &Map<String, Value>, state: &SharedStudioState) -> ToolResult {

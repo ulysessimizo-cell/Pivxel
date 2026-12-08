@@ -129,6 +129,7 @@ pub struct PivxelApp {
     pub prefs_modal: crate::ui::preferences::PreferencesModalState,
     pub tilemap_modal: crate::ui::tilemap_ui::TilemapModalState,
     pub transform_modal: crate::ui::transform_modal::TransformModalState,
+    pub refs_modal: crate::ui::refs_modal::RefsModalState,
     pub tile_dialogs: crate::ui::tilemap_ui::TileDialogs,
     tileset_panel: crate::ui::tilemap_ui::TilesetPanelState,
     pub mcp_status: McpStatus,
@@ -212,6 +213,7 @@ impl PivxelApp {
             prefs_modal: Default::default(),
             tilemap_modal: Default::default(),
             transform_modal: Default::default(),
+            refs_modal: Default::default(),
             tile_dialogs: Default::default(),
             tileset_panel: Default::default(),
             mcp_status,
@@ -839,7 +841,7 @@ impl PivxelApp {
     }
 
     fn handle_shortcuts(&mut self) {
-        if self.focused_input.is_some() || self.new_canvas_modal.open || self.export_modal.open || self.prefs_modal.open || self.tile_dialogs.any_open() || self.tilemap_modal.open || self.transform_modal.open {
+        if self.focused_input.is_some() || self.new_canvas_modal.open || self.export_modal.open || self.prefs_modal.open || self.tile_dialogs.any_open() || self.tilemap_modal.open || self.transform_modal.open || self.refs_modal.open {
             if self.input.key_pressed(SimpleKey::Escape) {
                 if self.focused_input.is_some() {
                     self.focused_input = None;
@@ -850,6 +852,7 @@ impl PivxelApp {
                     self.tile_dialogs.close_all();
                     self.tilemap_modal.open = false;
                     self.transform_modal.open = false;
+                    self.refs_modal.open = false;
                 }
             }
             return;
@@ -1039,7 +1042,8 @@ impl PivxelApp {
             || self.prefs_modal.open
             || self.tile_dialogs.any_open()
             || self.tilemap_modal.open
-            || self.transform_modal.open;
+            || self.transform_modal.open
+            || self.refs_modal.open;
         if modal_open {
             self.menu.open = None;
         }
@@ -1160,6 +1164,7 @@ impl PivxelApp {
                     &mut self.last_synced_primary,
                     &mut self.new_canvas_modal,
                     &mut self.export_modal,
+                    &mut self.refs_modal,
                 );
                 show_timeline_panel(
                     &mut ui,
@@ -1205,6 +1210,7 @@ impl PivxelApp {
                     &mut self.new_canvas_modal,
                 );
                 show_export_modal(&mut ui, &self.shared_state, &mut self.export_modal);
+                crate::ui::refs_modal::show_refs_modal(&mut ui, &self.shared_state, &mut self.refs_modal);
                 crate::ui::transform_modal::show_transform_modal(&mut ui, &self.shared_state, &mut self.tool_ctrl, &mut self.transform_modal);
                 if let Some(p) = crate::ui::preferences::show_preferences_modal(&mut ui, &mut self.prefs_modal) {
                     saved_prefs = Some(p);
